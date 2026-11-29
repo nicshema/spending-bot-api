@@ -7,7 +7,7 @@ dotenv.config({
 });
 
 const config: Knex.Config = {
-  client: 'mysql2',
+  client: 'pg',
   connection: {
     host: process.env.DB_HOST,
     port: Number(process.env.DB_PORT),
