@@ -12,7 +12,7 @@ import { SpendingsModule } from './spendings/spendings.module';
     BotModule,
     KnexModule.forRootAsync({
       useFactory: (configService: ConfigService) => ({
-        client: 'mysql2',
+        client: 'pg',
         connection: {
           host: configService.get('DB_HOST'),
           port: configService.get('DB_PORT'),
