@@ -19,6 +19,9 @@ import { SpendingsModule } from './spendings/spendings.module';
           database: configService.get('DB_NAME'),
           user: configService.get('DB_USER'),
           password: configService.get('DB_PASSWORD'),
+          ssl: {
+            rejectUnauthorized: false,
+          },
         },
       }),
       inject: [ConfigService],
