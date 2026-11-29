@@ -14,7 +14,9 @@ export class SpendingsService {
   constructor(@Inject(KNEX_INSTANCE) private readonly knex: Knex) {}
 
   public async insert(data: CreateSpending): Promise<number> {
-    const [id] = await this.knex<CreateSpending>(TABLE_NAME).insert(data);
+    const [{ id }] = await this.knex<CreateSpending>(TABLE_NAME)
+      .insert(data)
+      .returning('id');
     return id;
   }
 
