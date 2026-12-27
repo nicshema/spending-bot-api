@@ -70,16 +70,17 @@ ${await this.getSummaryForRange(spending.created_at, spending.created_at)}
     const fromCopy = new Date(from);
     fromCopy.setHours(0, 0, 0, 0);
     const toCopy = new Date(to);
-    toCopy.setHours(23, 59, 59, 999);
+    toCopy.setHours(24, 0, 0, 0); // start of the next day
     const spendings = await this.spendingsService.getForThePeriod(
       fromCopy,
       toCopy,
       true,
     );
+    const totalCents = spendings.reduce(BotUpdate.centsCalculator, 0);
     return `Summary for ${from.toLocaleDateString('de-DE')} - ${to.toLocaleDateString('de-DE')}:
-    ${spendings.map(BotUpdate.rowFormatter)}
+    ${spendings.map(BotUpdate.rowFormatter).join('')}
 
-Total: ${spendings.reduce(BotUpdate.totalCalculator, 0)}
+Total: ${(totalCents / 100).toFixed(2)}
       `;
   }
 
@@ -98,8 +99,9 @@ Total: ${spendings.reduce(BotUpdate.totalCalculator, 0)}
     await ctx.reply(summary);
   }
 
-  private static totalCalculator(acc: number, { amount }: { amount: string }) {
-    return acc + parseFloat(amount);
+  // Integer cents, as summing up floats accumulates rounding errors
+  private static centsCalculator(acc: number, { amount }: { amount: string }) {
+    return acc + Math.round(parseFloat(amount) * 100);
   }
 
   private static rowFormatter(row: Spending) {

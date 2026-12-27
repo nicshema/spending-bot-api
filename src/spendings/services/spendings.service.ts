@@ -5,7 +5,6 @@ import {
   CreateSpending,
   Spending,
 } from '../../knex/interfaces/entities/spending';
-import { dateToMysqlTimestamp } from '../../util/date-to-mysql-timestamp';
 
 const TABLE_NAME = 'spendings';
 
@@ -35,6 +34,7 @@ export class SpendingsService {
     return this.getOneById(id);
   }
 
+  /** `from` is inclusive, `to` is exclusive */
   public async getForThePeriod(
     from: Date,
     to: Date,
@@ -42,16 +42,8 @@ export class SpendingsService {
   ): Promise<Spending[]> {
     const groupBy = groupByCategory ? ['category'] : [];
     const queryBuilder = this.knex<Spending>(`${TABLE_NAME} as s`)
-      .where(
-        this.knex.raw('DATE(s.created_at)'),
-        '>=',
-        this.knex.raw(`DATE('${dateToMysqlTimestamp(from)}')`),
-      )
-      .andWhere(
-        this.knex.raw('DATE(s.created_at)'),
-        '<=',
-        this.knex.raw(`DATE('${dateToMysqlTimestamp(to)}')`),
-      );
+      .where('s.created_at', '>=', from)
+      .andWhere('s.created_at', '<', to);
 
     if (groupBy.length) {
       return queryBuilder
