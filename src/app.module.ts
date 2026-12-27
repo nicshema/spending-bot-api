@@ -1,6 +1,4 @@
 import { Module } from '@nestjs/common';
-import { AppController } from './app.controller';
-import { AppService } from './app.service';
 import { BotModule } from './bot/bot.module';
 import { KnexModule } from './knex/knex.module';
 import { ConfigService, ConfigModule } from '@nestjs/config';
@@ -19,16 +17,16 @@ import { SpendingsModule } from './spendings/spendings.module';
           database: configService.get('DB_NAME'),
           user: configService.get('DB_USER'),
           password: configService.get('DB_PASSWORD'),
-          ssl: {
-            rejectUnauthorized: false,
-          },
+          // The local database from docker/compose.yml doesn't support SSL
+          ssl:
+            process.env.NODE_ENV === 'development'
+              ? false
+              : { rejectUnauthorized: false },
         },
       }),
       inject: [ConfigService],
     }),
     SpendingsModule,
   ],
-  controllers: [AppController],
-  providers: [AppService],
 })
 export class AppModule {}
